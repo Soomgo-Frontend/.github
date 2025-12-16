@@ -1,0 +1,6 @@
+{
+  "name": "PR Size Labeler",
+  "description": "PR 변경 규모에 따라 사이즈 라벨을 자동 추가합니다",
+  "iconName": "octicon diff",
+  "categories": ["Automation"]
+}

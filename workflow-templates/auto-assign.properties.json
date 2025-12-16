@@ -1,0 +1,6 @@
+{
+  "name": "Auto Assign",
+  "description": "PR 생성 시 리뷰어를 자동으로 할당합니다",
+  "iconName": "octicon person-add",
+  "categories": ["Automation"]
+}

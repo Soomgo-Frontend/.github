@@ -1,0 +1,6 @@
+{
+  "name": "PR Jira Badge",
+  "description": "PR 브랜치명의 Jira 티켓 번호로 배지를 자동 추가합니다",
+  "iconName": "octicon link",
+  "categories": ["Automation"]
+}
