@@ -1,0 +1,85 @@
+name: Copilot Summary to PR Body
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: copilot-summary-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  update-pr-body:
+    runs-on: ubuntu-latest
+    if: contains(github.event.review.user.login, 'copilot') && github.event.review.user.type == 'Bot'
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Extract Copilot Summary and Update PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            console.log('Processing Copilot review...');
+            console.log('Review author:', context.payload.review.user.login);
+            console.log('Review type:', context.payload.review.user.type);
+
+            // Copilot이 생성한 코멘트에서 요약 내용 추출
+            const summary = context.payload.review.body;
+            const reviewId = context.payload.review.id;
+
+            if (!summary) {
+              console.log('No review body found');
+              return;
+            }
+
+            console.log('Found summary:', summary.substring(0, 100) + '...');
+
+            // 현재 PR 정보 가져오기
+            let pullRequest;
+            try {
+              const { data } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number
+              });
+              pullRequest = data;
+            } catch (error) {
+              console.error('Failed to fetch pull request info:', error);
+              return;
+            }
+
+            const currentBody = pullRequest.body || '';
+
+            // 템플릿의 주석 부분을 실제 요약으로 교체
+            if (!currentBody.includes('<!-- Copilot Pull Request Overview -->')) return;
+            const updatedBody = currentBody.replace(
+              /<!-- Copilot Pull Request Overview -->/,
+              summary.trim() + '\n---'
+            );
+
+            try {
+              // 1. PR 본문 업데이트
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                body: updatedBody
+              });
+              console.log('✅ PR body updated with Copilot summary');
+
+              // 2. 리뷰 본문 업데이트
+              await github.rest.pulls.updateReview({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                review_id: reviewId,
+                body: ""
+              });
+              console.log('✅ Original review updated with moved message');
+            } catch (error) {
+              console.error('Error processing Copilot summary:', error);
+              // 워크플로우를 실패시키지 않도록 exit 하지 않음
+            }

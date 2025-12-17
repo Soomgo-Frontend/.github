@@ -1,0 +1,6 @@
+{
+  "name": "Copilot Summary Updater",
+  "description": "Copilot의 PR 요약을 PR 본문에 자동으로 추가합니다",
+  "iconName": "octicon copilot",
+  "categories": ["Automation"]
+}
