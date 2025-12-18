@@ -1,0 +1,44 @@
+name-template: '$RESOLVED_VERSION'
+tag-template: '$RESOLVED_VERSION'
+
+categories:
+  - title: '🚀 Features'
+    labels: [feature]
+
+  - title: '🐛 Bug Fixes'
+    labels: [bugfix]
+
+  - title: '🚨 Hotfix'
+    labels: [hotfix]
+
+  - title: '🔧 Refactoring'
+    labels: [refactor]
+
+  - title: '🧪 Experimental'
+    labels: [experimental]
+
+  - title: '📚 Documentation'
+    labels: [docs]
+
+  - title: '🔩 Chore'
+    labels: [chore]
+
+exclude-labels:
+  - 'skip-changelog'
+  - 'epic'
+  - 'release'
+
+change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-title-escapes: '\<*_&'
+
+replacers:
+  - search: '/\[?([A-Z]{2,10}-\d+)\]?/g'
+    replace: '[$1](https://soomgo.atlassian.net/browse/$1)'
+
+template: |
+  ## What's Changed in $RESOLVED_VERSION
+
+  $CHANGES
+
+  ---
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_VERSION
